@@ -20,6 +20,8 @@ P.removeClass = function (...c: string[]) { this.classList.remove(...c); };
 P.toggleClass = function (c: string, on: boolean) { this.classList.toggle(c, on); };
 P.setText = function (t: string) { this.textContent = t; };
 P.setAttr = function (k: string, v: string) { this.setAttribute(k, v); };
+P.setCssStyles = function (st: Record<string, string>) { Object.assign(this.style, st); };
+P.setCssProps = function (pr: Record<string, string>) { for (const [k, v] of Object.entries(pr)) this.style.setProperty(k, v); };
 Object.defineProperty(Node.prototype, "doc", { get() { return this.ownerDocument ?? document; }, configurable: true });
 (globalThis as any).createEl = (tag: string, o?: DomInfo) => {
 	const el = P.createEl.call(document.createElement("div"), tag, o);

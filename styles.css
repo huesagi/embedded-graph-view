@@ -7,6 +7,7 @@
 .egv-container {
 	position: relative;
 	width: 100%;
+	height: var(--egv-height, 400px);
 	border: 1px solid var(--background-modifier-border);
 	border-radius: var(--radius-m, 8px);
 	background: var(--background-primary);
@@ -19,6 +20,10 @@
 	flex: 1 1 auto;
 	min-width: 0;
 	height: 100%;
+}
+
+.egv-canvas.is-over-node {
+	cursor: pointer;
 }
 
 .egv-container.is-active {
@@ -204,8 +209,11 @@
 	min-height: 0;
 }
 
-.egv-panel .egv-invalid {
-	border-color: var(--text-error) !important;
+.egv-panel input.egv-invalid,
+.egv-panel input.egv-invalid:focus,
+.egv-panel textarea.egv-invalid,
+.egv-panel textarea.egv-invalid:focus {
+	border-color: var(--text-error);
 	box-shadow: 0 0 0 1px var(--text-error);
 }
 
@@ -256,7 +264,7 @@
 	position: fixed;
 	inset: 24px;
 	width: auto;
-	height: auto !important;
+	height: auto;
 	z-index: var(--layer-modal, 50);
 	box-shadow: var(--shadow-l);
 }

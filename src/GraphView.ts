@@ -184,7 +184,7 @@ export class EmbeddedGraph extends MarkdownRenderChild implements PanelHost, Hov
 
 		const container = root.createDiv({ cls: "egv-container" });
 		this.boxEl = container;
-		container.style.height = `${this.config.height}px`;
+		container.setCssProps({ "--egv-height": `${this.config.height}px` });
 		const main = container.createDiv({ cls: "egv-main" });
 		this.canvasWrap = main.createDiv({ cls: "egv-canvas" });
 		this.statusEl = main.createDiv({ cls: "egv-status" });
@@ -387,7 +387,7 @@ export class EmbeddedGraph extends MarkdownRenderChild implements PanelHost, Hov
 		const doc = this.containerEl.ownerDocument;
 		if (on) {
 			// hold the box's place in the note so the text below doesn't jump up
-			this.containerEl.style.height = `${box.offsetHeight}px`;
+			this.containerEl.setCssStyles({ height: `${box.offsetHeight}px` });
 			this.backdropEl = doc.body.createDiv({ cls: "egv-backdrop" });
 			this.backdropEl.addEventListener("click", (e) => {
 				e.stopPropagation();
@@ -398,7 +398,7 @@ export class EmbeddedGraph extends MarkdownRenderChild implements PanelHost, Hov
 		} else {
 			box.removeClass("egv-fullscreen");
 			this.containerEl.appendChild(box);
-			this.containerEl.style.height = "";
+			this.containerEl.setCssStyles({ height: "" });
 			this.backdropEl?.remove();
 			this.backdropEl = null;
 		}
@@ -569,7 +569,7 @@ export class EmbeddedGraph extends MarkdownRenderChild implements PanelHost, Hov
 			this.graph?.d3ReheatSimulation();
 		}
 		if (prev.height !== next.height) {
-			this.boxEl.style.height = `${next.height}px`;
+			this.boxEl.setCssProps({ "--egv-height": `${next.height}px` });
 			this.fitSize();
 		}
 		if (prev.fitPadding !== next.fitPadding) this.fitView(300);
@@ -945,7 +945,7 @@ export class EmbeddedGraph extends MarkdownRenderChild implements PanelHost, Hov
 
 	private onHover(node: GNode | null) {
 		this.hoverNode = node;
-		this.canvasWrap.style.cursor = node ? "pointer" : "";
+		this.canvasWrap.toggleClass("is-over-node", !!node);
 		this.redraw();
 		if (node && (node.type === "note" || node.type === "attachment") && this.lastPointer) {
 			this.plugin.app.workspace.trigger("hover-link", {
@@ -1046,7 +1046,7 @@ export class EmbeddedGraph extends MarkdownRenderChild implements PanelHost, Hov
 				this.graph?.d3ReheatSimulation();
 				break;
 			case "size":
-				this.boxEl.style.height = `${this.config.height}px`;
+				this.boxEl.setCssProps({ "--egv-height": `${this.config.height}px` });
 				this.fitSize();
 				break;
 		}
@@ -1076,7 +1076,7 @@ export class EmbeddedGraph extends MarkdownRenderChild implements PanelHost, Hov
 		this.applyForces();
 		this.engineRunning = true;
 		this.graph?.d3ReheatSimulation();
-		this.boxEl.style.height = `${this.config.height}px`;
+		this.boxEl.setCssProps({ "--egv-height": `${this.config.height}px` });
 		this.fitSize();
 	}
 

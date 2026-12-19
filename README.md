@@ -134,6 +134,10 @@ labels: hover
 
 A graph uses the vault-wide value unless its own code block sets that key. Changes apply to open graphs right away. The ↺ button next to each setting returns it to the built-in default. The graph's ⚙ panel only writes values that differ from the vault-wide defaults, so changing a default later also changes every graph that doesn't override it.
 
+## Privacy
+
+To build a graph, the plugin reads the list of notes in your vault and Obsidian's cached links, tags and frontmatter for them. Everything stays on your device: the plugin makes no network requests. Besides its own settings file, the only file it writes is the note that contains a graph, when you change that graph's settings.
+
 ## Development
 
 ```bash

@@ -9,6 +9,10 @@ on:
 
 permissions:
   contents: write
+  # for the build provenance attestation of the release files
+  id-token: write
+  attestations: write
+  artifact-metadata: write
 
 jobs:
   release:
@@ -33,6 +37,14 @@ jobs:
       - run: npm test
       - run: npm run build
 
+      - name: Attest build provenance
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
+
       - name: Create draft release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -40,4 +52,5 @@ jobs:
           gh release create "${GITHUB_REF_NAME}" \
             --title "${GITHUB_REF_NAME}" \
             --draft \
+            --generate-notes \
             main.js manifest.json styles.css
