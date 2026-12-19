@@ -288,7 +288,7 @@ export function serializeConfig(config: GraphConfig, defaults: Partial<GraphConf
 			continue;
 		}
 		if (prop !== "from" && value === base[prop]) continue;
-		if (prop === "exclude" && !String(value).trim()) continue;
+		if (prop === "exclude" && !config.exclude.trim()) continue;
 		out.push(`${name}: ${fmt(prop, value)}`);
 	}
 	return out.join("\n");

@@ -301,7 +301,8 @@ export function parseQuery(src: string): Node {
 // ---------------------------------------------------------------- evaluation
 
 function normalizeValue(v: unknown): string {
-	let s = String(v ?? "").trim().toLowerCase();
+	const raw = typeof v === "string" || typeof v === "number" || typeof v === "boolean" ? String(v) : "";
+	let s = raw.trim().toLowerCase();
 	const m = s.match(/^\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]$/);
 	if (m) s = m[1].trim();
 	return s;

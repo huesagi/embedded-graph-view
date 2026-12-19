@@ -20,6 +20,12 @@ group: "People" => #3e9bf5
 ```
 ````
 
+## Installing
+
+In Obsidian, open *Settings → Community plugins → Browse*, search for **Embedded Graph View**, then select *Install* and *Enable*.
+
+To install by hand, download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/huesagi/embedded-graph-view/releases/latest) into `<vault>/.obsidian/plugins/embedded-graph-view/`, then turn the plugin on under *Settings → Community plugins*.
+
 ## Using it
 
 - **Insert** a graph with the command *Insert graph of this note* or *Insert graph of the whole vault*, or type the code block yourself.
@@ -137,6 +143,17 @@ npm run dev        # rebuild on change
 npm test           # unit tests for the config parser, query language and graph builder
 ```
 
-To install, copy `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/embedded-graph-view/`. Then turn the plugin on under *Settings → Community plugins*.
+To try a local build, copy `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/embedded-graph-view/`. Then turn the plugin on under *Settings → Community plugins*.
 
 `dev/` holds a browser harness that runs the graph against a mocked Obsidian API and a fake vault, so you can work on the UI without Obsidian. Build it with `npm run harness`, serve the project folder (e.g. `python3 -m http.server`), and open `/dev/index.html`.
+
+### Releasing
+
+1. Update `minAppVersion` in `manifest.json` if the plugin now needs a newer Obsidian.
+2. Run `npm version patch` (or `minor` / `major`). This updates `package.json`, `manifest.json` and `versions.json`, commits, and creates a tag without a `v` prefix.
+3. Run `git push --follow-tags`. The *Release* workflow builds the plugin and creates a draft GitHub release with `main.js`, `manifest.json` and `styles.css`.
+4. Add release notes and publish the draft.
+
+## License
+
+[MIT](LICENSE)

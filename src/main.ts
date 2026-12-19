@@ -75,7 +75,7 @@ export default class EmbeddedGraphPlugin extends Plugin {
 		const defaults: Record<string, unknown> = {};
 		for (const k of DEFAULT_KEYS) if (data?.defaults?.[k] !== undefined) defaults[k] = data.defaults[k];
 		this.settings = {
-			defaults: defaults as PluginSettings["defaults"],
+			defaults: defaults,
 			scrollMode: data?.scrollMode === "page" ? "page" : DEFAULT_SETTINGS.scrollMode,
 		};
 	}
@@ -147,7 +147,6 @@ class EmbeddedGraphSettingTab extends PluginSettingTab {
 				s
 					.setLimits(min, max, step)
 					.setValue(d[key] ?? DEFAULT_CONFIG[key])
-					.setDynamicTooltip()
 					.onChange((v) => save(key, v)),
 			);
 		const toggle = (name: string, key: "labelBackground" | "arrows" | "tags" | "orphans", desc?: string) =>

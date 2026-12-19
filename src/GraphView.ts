@@ -11,7 +11,7 @@ import {
 	TFile,
 } from "obsidian";
 import ForceGraph from "force-graph";
-import { forceX, forceY } from "d3-force";
+import { forceX, forceY, type ForceLink, type ForceManyBody } from "d3-force";
 import { cloneConfig, DEFAULT_CONFIG, GraphConfig, parseConfig, serializeConfig } from "./config.ts";
 import { buildGraph, GLink, GNode, GraphData, VaultIndex } from "./graphData.ts";
 import { parseQuery, type NoteInfo } from "./query.ts";
@@ -25,6 +25,13 @@ function labelText(n: GNode) {
 }
 
 let measureCtx: CanvasRenderingContext2D | null = null;
+
+/** The parts of the app object used here that are not in Obsidian's public API. */
+interface AppWithInternals {
+	internalPlugins?: {
+		getPluginById?(id: string): { instance?: { openGlobalSearch?(query: string): void } } | null;
+	};
+}
 /** In "auto" label mode, labels start fading in above this zoom. */
 const AUTO_LABEL_ZOOM = 1.1;
 
@@ -207,12 +214,13 @@ export class EmbeddedGraph extends MarkdownRenderChild implements PanelHost, Hov
 			e.preventDefault();
 			this.openNode(this.hoverNode, "tab");
 		});
+		const doc = root.doc;
 		this.registerDomEvent(
-			document,
+			doc,
 			"wheel",
 			(e) => {
-				const t = e.target;
-				if (!(t instanceof Element && t.closest(".egv-canvas"))) lastPageWheel = performance.now();
+				const t = e.target as Element | null;
+				if (!t?.closest?.(".egv-canvas")) lastPageWheel = performance.now();
 			},
 			{ passive: true, capture: true },
 		);
@@ -222,14 +230,14 @@ export class EmbeddedGraph extends MarkdownRenderChild implements PanelHost, Hov
 		});
 		this.registerDomEvent(container, "pointerleave", () => this.setActive(false));
 		this.registerDomEvent(
-			document,
+			doc,
 			"pointerdown",
 			(e) => {
-				if (!(e.target instanceof Node && container.contains(e.target))) this.setActive(false);
+				if (!e.composedPath().includes(container)) this.setActive(false);
 			},
 			{ capture: true },
 		);
-		this.registerDomEvent(document, "keydown", (e) => {
+		this.registerDomEvent(doc, "keydown", (e) => {
 			if (e.key === "Escape" && this.isFullscreen) this.setFullscreen(false);
 		});
 
@@ -516,8 +524,8 @@ export class EmbeddedGraph extends MarkdownRenderChild implements PanelHost, Hov
 		const g = this.graph;
 		if (!g) return;
 		const c = this.config;
-		g.d3Force("charge")?.strength(-30 * c.repel - 5).distanceMax(600);
-		g.d3Force("link")?.distance(c.linkDistance);
+		(g.d3Force("charge") as ForceManyBody<GNode> | undefined)?.strength(-30 * c.repel - 5).distanceMax(600);
+		(g.d3Force("link") as ForceLink<GNode, GLink> | undefined)?.distance(c.linkDistance);
 		g.d3Force("center", null);
 		g.d3Force("x", forceX(0).strength(c.gravity * 0.2));
 		g.d3Force("y", forceY(0).strength(c.gravity * 0.2));
@@ -531,7 +539,8 @@ export class EmbeddedGraph extends MarkdownRenderChild implements PanelHost, Hov
 			const cache = mc.getFileCache(f);
 			const tags = new Set<string>();
 			for (const t of cache?.tags ?? []) tags.add(t.tag.replace(/^#/, "").toLowerCase());
-			const fmTags = cache?.frontmatter?.tags ?? cache?.frontmatter?.tag;
+			const fm = cache?.frontmatter;
+			const fmTags: unknown = fm?.tags ?? fm?.tag;
 			const list = Array.isArray(fmTags) ? fmTags : typeof fmTags === "string" ? fmTags.split(/[,\s]+/) : [];
 			for (const t of list) if (t) tags.add(String(t).replace(/^#/, "").toLowerCase());
 			notes.set(f.path, { path: f.path, basename: f.basename, tags: [...tags], frontmatter: cache?.frontmatter });
@@ -779,7 +788,7 @@ export class EmbeddedGraph extends MarkdownRenderChild implements PanelHost, Hov
 		const availH = Math.max(20, H - 2 * pad);
 
 		// Label boxes in screen pixels (the same at any zoom), matching drawLabels.
-		measureCtx ??= document.createElement("canvas").getContext("2d");
+		measureCtx ??= createEl("canvas").getContext("2d");
 		const boxPadX = cfg.labelBackground ? 4 : 0;
 		if (measureCtx) {
 			measureCtx.font = `${cfg.labelSize}px ${this.colors.font}`;
@@ -953,8 +962,8 @@ export class EmbeddedGraph extends MarkdownRenderChild implements PanelHost, Hov
 	private openNode(node: GNode, newLeaf: boolean | "tab" | "split" | "window") {
 		const { workspace } = this.plugin.app;
 		if (node.type === "tag") {
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			const search = (this.plugin.app as any).internalPlugins?.getPluginById?.("global-search")?.instance;
+			// Not in the public API: open the core Search plugin if it is enabled.
+			const search = (this.plugin.app as unknown as AppWithInternals).internalPlugins?.getPluginById?.("global-search")?.instance;
 			if (search?.openGlobalSearch) search.openGlobalSearch(`tag:#${node.target}`);
 			else new Notice(`#${node.target}`);
 			return;
@@ -1078,11 +1087,11 @@ export class EmbeddedGraph extends MarkdownRenderChild implements PanelHost, Hov
 		this.saveTimer = window.setTimeout(() => {
 			this.saveTimer = null;
 			// Writing re-renders the block, so wait while the user is typing in the panel.
-			const active = document.activeElement;
+			const active = this.containerEl.doc.activeElement;
 			const typing =
-				active instanceof HTMLElement &&
+				!!active &&
 				this.panelWrap.contains(active) &&
-				(active.tagName === "TEXTAREA" || (active instanceof HTMLInputElement && active.type === "text"));
+				(active.tagName === "TEXTAREA" || (active.tagName === "INPUT" && (active as HTMLInputElement).type === "text"));
 			if (typing) return; // focusout will schedule it again
 			// Saving re-renders the block. Wait until the layout is at rest so the new
 			// instance can show it exactly as it is instead of simulating again.

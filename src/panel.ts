@@ -21,7 +21,7 @@ const GROUP_PALETTE = ["#e5484d", "#f5a524", "#46a758", "#3e9bf5", "#8e4ec6", "#
 function toHex(color: string): string {
 	if (/^#[0-9a-f]{6}$/i.test(color)) return color;
 	if (/^#[0-9a-f]{3}$/i.test(color)) return "#" + [...color.slice(1)].map((c) => c + c).join("");
-	const ctx = document.createElement("canvas").getContext("2d");
+	const ctx = createEl("canvas").getContext("2d");
 	if (!ctx) return "#888888";
 	ctx.fillStyle = "#888888";
 	ctx.fillStyle = color;
@@ -130,7 +130,6 @@ export class GraphPanel {
 				s
 					.setLimits(0, 5, 1)
 					.setValue(c.depth)
-					.setDynamicTooltip()
 					.onChange((v) => this.host.update({ depth: v }, "data")),
 			);
 
@@ -143,7 +142,7 @@ export class GraphPanel {
 
 		const toggle = (name: string, key: "tags" | "attachments" | "unresolved" | "orphans") =>
 			new Setting(body).setName(name).addToggle((t) =>
-				t.setValue(c[key]).onChange((v) => this.host.update({ [key]: v } as Partial<GraphConfig>, "data")),
+				t.setValue(c[key]).onChange((v) => this.host.update({ [key]: v }, "data")),
 			);
 		toggle("Tags", "tags");
 		toggle("Attachments", "attachments");
@@ -211,7 +210,6 @@ export class GraphPanel {
 			s
 				.setLimits(8, 24, 1)
 				.setValue(c.labelSize)
-				.setDynamicTooltip()
 				.onChange((v) => this.host.update({ labelSize: v }, "display")),
 		);
 		this.colorSetting(body, "Label color", "labelColor", "text");
@@ -235,14 +233,12 @@ export class GraphPanel {
 			s
 				.setLimits(0.25, 3, 0.05)
 				.setValue(c.nodeSize)
-				.setDynamicTooltip()
 				.onChange((v) => this.host.update({ nodeSize: v }, "display")),
 		);
 		new Setting(body).setName("Link thickness").addSlider((s) =>
 			s
 				.setLimits(0.25, 4, 0.05)
 				.setValue(c.linkWidth)
-				.setDynamicTooltip()
 				.onChange((v) => this.host.update({ linkWidth: v }, "display")),
 		);
 		new Setting(body)
@@ -252,14 +248,12 @@ export class GraphPanel {
 				s
 					.setLimits(0, 150, 5)
 					.setValue(c.fitPadding)
-					.setDynamicTooltip()
 					.onChange((v) => this.host.update({ fitPadding: v }, "display")),
 			);
 		new Setting(body).setName("Height").addSlider((s) =>
 			s
 				.setLimits(200, 1200, 25)
 				.setValue(c.height)
-				.setDynamicTooltip()
 				.onChange((v) => this.host.update({ height: v }, "size")),
 		);
 	}
@@ -277,7 +271,7 @@ export class GraphPanel {
 		setting.addColorPicker((cp) =>
 			cp.setValue(toHex(value || this.host.themeColor(theme))).onChange((v) => {
 				setting.setDesc("");
-				this.host.update({ [key]: v } as Partial<GraphConfig>, "display");
+				this.host.update({ [key]: v }, "display");
 			}),
 		);
 		setting.addExtraButton((b) =>
@@ -285,7 +279,7 @@ export class GraphPanel {
 				.setIcon("rotate-ccw")
 				.setTooltip("Use theme color")
 				.onClick(() => {
-					this.host.update({ [key]: "" } as Partial<GraphConfig>, "display");
+					this.host.update({ [key]: "" }, "display");
 					this.render();
 				}),
 		);
@@ -297,21 +291,18 @@ export class GraphPanel {
 			s
 				.setLimits(0, 1, 0.01)
 				.setValue(c.gravity)
-				.setDynamicTooltip()
 				.onChange((v) => this.host.update({ gravity: v }, "forces")),
 		);
 		new Setting(body).setName("Repel force").addSlider((s) =>
 			s
 				.setLimits(0, 5, 0.1)
 				.setValue(c.repel)
-				.setDynamicTooltip()
 				.onChange((v) => this.host.update({ repel: v }, "forces")),
 		);
 		new Setting(body).setName("Link distance").addSlider((s) =>
 			s
 				.setLimits(10, 300, 5)
 				.setValue(c.linkDistance)
-				.setDynamicTooltip()
 				.onChange((v) => this.host.update({ linkDistance: v }, "forces")),
 		);
 	}

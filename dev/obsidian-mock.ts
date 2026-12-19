@@ -20,6 +20,12 @@ P.removeClass = function (...c: string[]) { this.classList.remove(...c); };
 P.toggleClass = function (c: string, on: boolean) { this.classList.toggle(c, on); };
 P.setText = function (t: string) { this.textContent = t; };
 P.setAttr = function (k: string, v: string) { this.setAttribute(k, v); };
+Object.defineProperty(Node.prototype, "doc", { get() { return this.ownerDocument ?? document; }, configurable: true });
+(globalThis as any).createEl = (tag: string, o?: DomInfo) => {
+	const el = P.createEl.call(document.createElement("div"), tag, o);
+	el.remove();
+	return el;
+};
 
 export function debounce(fn: (...a: any[]) => any, ms = 0) {
 	let t: any;
