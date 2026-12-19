@@ -1,10 +1,10 @@
 {
-  "id": "embedded-graph-view",
-  "name": "Embedded Graph View",
-  "version": "0.1.0",
-  "minAppVersion": "1.5.0",
-  "description": "Embed an interactive graph view in any note. Configure it with a built-in panel; the configuration is saved in the note's code block.",
-  "author": "Markus",
-  "authorUrl": "https://github.com/huesagi",
-  "isDesktopOnly": false
+	"id": "embedded-graph-view",
+	"name": "Embedded Graph View",
+	"version": "0.1.1",
+	"minAppVersion": "1.5.0",
+	"description": "Embed an interactive graph view in any note. Configure it with a built-in panel; the configuration is saved in the note's code block.",
+	"author": "Markus",
+	"authorUrl": "https://github.com/huesagi",
+	"isDesktopOnly": false
 }

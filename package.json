@@ -1,6 +1,6 @@
 {
   "name": "embedded-graph-view",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Embed an interactive, configurable graph view in any note via a code block.",
   "main": "main.js",
   "type": "module",
