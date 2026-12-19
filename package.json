@@ -1,0 +1,29 @@
+{
+  "name": "embedded-graph-view",
+  "version": "0.1.0",
+  "description": "Embed an interactive, configurable graph view in any note via a code block.",
+  "main": "main.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "harness": "esbuild dev/harness.ts --bundle --outfile=dev/harness.js --alias:obsidian=./dev/obsidian-mock.ts --format=iife"
+  },
+  "keywords": [
+    "obsidian",
+    "graph"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/d3-force": "^3.0.10",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "obsidian": "^1.16.0",
+    "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "d3-force": "^3.0.1",
+    "force-graph": "^1.52.1"
+  }
+}

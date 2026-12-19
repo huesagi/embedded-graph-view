@@ -1,0 +1,305 @@
+/* Embedded Graph View */
+
+.egv-root {
+	position: relative;
+}
+
+.egv-container {
+	position: relative;
+	width: 100%;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m, 8px);
+	background: var(--background-primary);
+	overflow: hidden;
+	display: flex;
+}
+
+.egv-main {
+	position: relative;
+	flex: 1 1 auto;
+	min-width: 0;
+	height: 100%;
+}
+
+.egv-container.is-active {
+	border-color: var(--interactive-accent);
+}
+
+.egv-canvas {
+	position: absolute;
+	inset: 0;
+}
+
+.egv-canvas canvas {
+	display: block;
+}
+
+/* toolbar */
+.egv-toolbar {
+	position: absolute;
+	top: 6px;
+	left: 6px;
+	display: flex;
+	gap: 2px;
+	z-index: 3;
+	padding: 2px;
+	border-radius: var(--radius-s, 4px);
+	background: var(--background-primary);
+	opacity: 0.55;
+	transition: opacity 120ms ease;
+}
+
+.egv-container:hover .egv-toolbar,
+.egv-panel-open .egv-toolbar {
+	opacity: 1;
+}
+
+.egv-tool {
+	width: 26px;
+	height: 26px;
+	padding: 4px;
+	background: transparent;
+	box-shadow: none;
+	border: none;
+}
+
+/* status line */
+.egv-status {
+	position: absolute;
+	left: 10px;
+	bottom: 6px;
+	z-index: 2;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-faint);
+	pointer-events: none;
+	max-width: calc(100% - 20px);
+	overflow-wrap: anywhere;
+}
+
+.egv-status .egv-warn {
+	color: var(--text-warning);
+	pointer-events: auto;
+	cursor: help;
+}
+
+.egv-status.is-error {
+	color: var(--text-error);
+	font-family: var(--font-monospace);
+	background: var(--background-primary);
+	padding: 2px 6px;
+	border-radius: var(--radius-s, 4px);
+}
+
+/* zoom hint */
+.egv-hint {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	z-index: 4;
+	padding: 6px 12px;
+	border-radius: var(--radius-m, 8px);
+	background: var(--background-modifier-cover, rgba(0, 0, 0, 0.6));
+	color: var(--text-on-accent, white);
+	font-size: var(--font-ui-small);
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity 200ms ease;
+}
+
+.egv-hint.is-visible {
+	opacity: 1;
+}
+
+/* settings panel */
+.egv-panel-wrap {
+	display: none;
+	flex: 0 0 280px;
+	max-width: 70%;
+	height: 100%;
+	border-left: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+	z-index: 3;
+}
+
+.egv-panel-open .egv-panel-wrap {
+	display: block;
+}
+
+.egv-panel {
+	height: 100%;
+	overflow-y: auto;
+	padding: 6px 10px 10px;
+	font-size: var(--font-ui-small);
+}
+
+.egv-section + .egv-section {
+	border-top: 1px solid var(--background-modifier-border);
+}
+
+.egv-section-head {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 8px 0;
+	font-weight: var(--font-semibold);
+	cursor: pointer;
+	user-select: none;
+}
+
+.egv-chevron {
+	display: inline-flex;
+	color: var(--text-muted);
+}
+
+.egv-chevron svg {
+	width: 14px;
+	height: 14px;
+}
+
+.egv-section.is-collapsed .egv-section-body {
+	display: none;
+}
+
+.egv-panel .setting-item {
+	padding: 6px 0;
+	border-top: none;
+	gap: 8px;
+}
+
+.egv-panel .setting-item-name {
+	font-size: var(--font-ui-small);
+}
+
+.egv-panel .setting-item-description {
+	font-size: var(--font-ui-smaller);
+	padding-top: 2px;
+}
+
+.egv-panel .setting-item-control input[type="range"] {
+	width: 100px;
+}
+
+.egv-panel .egv-query-setting {
+	flex-direction: column;
+	align-items: stretch;
+}
+
+.egv-panel .egv-query-setting .setting-item-control {
+	justify-content: stretch;
+}
+
+.egv-panel .egv-query-setting textarea {
+	width: 100%;
+	min-height: 2.6em;
+	font-family: var(--font-monospace);
+	font-size: var(--font-ui-smaller);
+	resize: vertical;
+}
+
+.egv-query-error {
+	color: var(--text-error);
+	font-size: var(--font-ui-smaller);
+	margin-top: -4px;
+	min-height: 0;
+}
+
+.egv-panel .egv-invalid {
+	border-color: var(--text-error) !important;
+	box-shadow: 0 0 0 1px var(--text-error);
+}
+
+.egv-group-row .setting-item-control {
+	width: 100%;
+	justify-content: flex-start;
+}
+
+.egv-group-row input[type="text"] {
+	flex: 1 1 auto;
+	min-width: 0;
+	font-family: var(--font-monospace);
+	font-size: var(--font-ui-smaller);
+}
+
+.egv-panel-footer {
+	display: flex;
+	gap: 6px;
+	flex-wrap: wrap;
+	padding-top: 10px;
+	border-top: 1px solid var(--background-modifier-border);
+}
+
+.egv-panel-footer button {
+	font-size: var(--font-ui-smaller);
+}
+
+.egv-help {
+	width: 100%;
+	font-size: var(--font-ui-smaller);
+	border-collapse: collapse;
+	margin-bottom: 8px;
+}
+
+.egv-help td {
+	padding: 2px 4px;
+	vertical-align: top;
+	border: none;
+}
+
+.egv-help td:first-child {
+	white-space: nowrap;
+}
+
+/* fullscreen */
+/* the box is moved to <body> while fullscreen */
+.egv-container.egv-fullscreen {
+	position: fixed;
+	inset: 24px;
+	width: auto;
+	height: auto !important;
+	z-index: var(--layer-modal, 50);
+	box-shadow: var(--shadow-l);
+}
+
+/* bigger toolbar in fullscreen */
+.egv-container.egv-fullscreen .egv-toolbar {
+	top: 10px;
+	left: 10px;
+	gap: 4px;
+	padding: 4px;
+}
+
+.egv-container.egv-fullscreen .egv-tool {
+	--icon-size: 22px;
+	width: 38px;
+	height: 38px;
+	padding: 8px;
+}
+
+.egv-container.egv-fullscreen .egv-tool svg {
+	width: 22px;
+	height: 22px;
+}
+
+.egv-backdrop {
+	position: fixed;
+	inset: 0;
+	background: var(--background-modifier-cover);
+	z-index: calc(var(--layer-modal, 50) - 1);
+}
+
+/* narrow panes: panel overlays the graph */
+@container (max-width: 520px) {
+	.egv-panel-wrap {
+		position: absolute;
+		right: 0;
+		top: 0;
+		bottom: 0;
+		box-shadow: var(--shadow-s);
+	}
+}
+
+/* on the box itself, so it still applies while the box sits in <body> (fullscreen) */
+.egv-container {
+	container-type: inline-size;
+}
